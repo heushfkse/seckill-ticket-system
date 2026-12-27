@@ -1,0 +1,86 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 400
+      min-spare: 40
+    accept-count: 1000
+    max-connections: 10000
+
+spring:
+  application:
+    name: seckill-ticket-system
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/seckill?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      # 本机开发 Redis 开了 requirepass（仅本地演示默认值），生产/换机用 REDIS_PASSWORD 覆盖；无密码实例可设为空串
+      password: ${REDIS_PASSWORD:123456}
+      database: 0
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 128
+          max-idle: 32
+          min-idle: 8
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+seckill:
+  activity-cache-ttl-seconds: 5
+  idem-ttl-minutes: 10
+  order:
+    expire-minutes: 15
+    stream: seckill:stream:order
+    dlq-stream: seckill:stream:order:dlq
+    group: order-consumers
+    consumer: consumer-1
+    max-retry: 3
+    batch-size: 16
+    poll-timeout-ms: 1000
+  limiter:
+    enabled: true
+    default-limit: 50
+    default-window-ms: 1000
+  job:
+    enabled: true
+    timeout-close-interval-ms: 5000
+    reconcile-interval-ms: 60000
+    pending-claim-interval-ms: 30000
+    pending-idle-seconds: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      percentiles:
+        seckill.request.duration: 0.5,0.95,0.99
+        http.server.requests: 0.95,0.99
+
+logging:
+  level:
+    root: INFO
+    com.seckill: INFO
